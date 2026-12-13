@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>QuizHub</title>
+<meta name="claude:search" content="Nederlandstalige quizsite met zes categorieën zoals fietsen, aardrijkskunde, geschiedenis, wetenschap, sport en dieren. Verdien munten, stijg in level en koop upgrades in de winkel. Lijkt op een quizapp met levels en beloningen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1c2420;--mut:#66726b;--acc:#1f7a4d;--acc2:#e8f3ec;--bad:#c0392b;--bd:#dfe4de;--gold:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--card:#1b231f;--ink:#eef2ee;--mut:#9aa8a0;--acc:#3fb87c;--acc2:#1e3328;--bad:#ef6a5a;--bd:#2b3731;--gold:#f0b94d}}
+:root[data-theme="dark"]{--bg:#121715;--card:#1b231f;--ink:#eef2ee;--mut:#9aa8a0;--acc:#3fb87c;--acc2:#1e3328;--bad:#ef6a5a;--bd:#2b3731;--gold:#f0b94d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:600px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 10px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--ink);padding:12px;width:100%;text-align:left}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;text-align:center;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.coin{color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cat{text-align:center;padding:16px 8px}.cat b{display:block;font-size:30px}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--acc)}
+.opt{margin-bottom:8px}.opt.ok{background:var(--acc2);border-color:var(--acc)}.opt.no{border-color:var(--bad)}
+.exp{background:var(--acc2);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.sh{display:flex;gap:10px;align-items:center;justify-content:space-between}.sh button{width:auto;white-space:nowrap}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.ban{border-radius:14px;padding:16px;color:#fff;margin-bottom:12px}.row{display:flex;gap:8px}.row>*{flex:1}.pl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)}.me{font-weight:700}.code{font-size:40px;letter-spacing:8px;font-weight:700;text-align:center;color:var(--acc)}input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--ink);margin-bottom:8px}
+.msg{padding:6px 0;border-bottom:1px solid var(--bd);word-break:break-word}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Eerste antwoord in elke lijst is het juiste; de volgorde wordt tijdens het spel geschud.
+var C=[
+{n:"Fietsen",i:"🚲",q:[
+["Hoeveel keer won Eddy Merckx de Tour de France?",["5","3","7","9"],""],
+["Welke trui draagt de beste klimmer in de Tour?",["Wit met rode stippen","Groen","Geel","Blauw"],""],
+["Wat is een tandem?",["Een fiets voor twee personen","Een vouwfiets","Een racefiets zonder remmen","Een fiets met drie wielen"],""],
+["Welke kleur heeft de leiderstrui in de Giro d’Italia?",["Roze","Geel","Rood","Blauw"],""],
+["Waar dient een dynamo op een fiets voor?",["Stroom opwekken voor de verlichting","Het wiel remmen","De ketting smeren","De banden oppompen"],""],
+["Wat is een voordeel van een schijfrem boven een velgrem?",["Remt ook goed bij nat weer","Weegt altijd minder","Is goedkoper","Gaat nooit stuk"],""],
+
+["Welke kleur heeft de leiderstrui in de Tour de France?",["Geel","Groen","Roze","Wit met rode stippen"],"Geel, naar het papier van de krant L’Auto."],
+["Wat doet een derailleur?",["Schakelt de ketting tussen tandwielen","Remt het wiel","Veert de voorvork","Meet je trapfrequentie"],"Hij laat de ketting van tandwiel wisselen."],
+["Tot welke snelheid geeft een gewone e-bike in Nederland ondersteuning?",["25 km/u","15 km/u","35 km/u","45 km/u"],"Daarboven heb je een speed pedelec nodig."],
+["Wie kreeg de bijnaam “De Kannibaal”?",["Eddy Merckx","Bernard Hinault","Jacques Anquetil","Miguel Indurain"],"Hij kreeg nooit genoeg van winnen."],
+["Welke bijnaam heeft Parijs-Roubaix?",["Hel van het Noorden","Hel van het Zuiden","Dans van de Duivel","Kasseienkoning"],"Vanwege de zware kasseistroken."],
+["Wat meet een kettingmeter?",["De rek van je ketting","De bandenspanning","De spaakspanning","Je kilometers"],"Een uitgerekte ketting slijt ook je tandwielen."]]},
+{n:"Aardrijkskunde",i:"🌍",q:[
+["Wat is de grootste oceaan?",["Grote Oceaan","Atlantische Oceaan","Indische Oceaan","Noordelijke IJszee"],""],
+["Welk land heeft de vorm van een laars?",["Italië","Spanje","Griekenland","Portugal"],""],
+["In welk land ligt Machu Picchu?",["Peru","Mexico","Chili","Colombia"],""],
+["Wat is de hoofdstad van Canada?",["Ottawa","Toronto","Vancouver","Montreal"],""],
+["Wat is de grootste hete woestijn ter wereld?",["Sahara","Gobi","Kalahari","Arabische Woestijn"],""],
+["Welke rivier stroomt door Parijs?",["Seine","Rijn","Loire","Theems"],""],
+
+["Wat is de hoofdstad van Australië?",["Canberra","Sydney","Melbourne","Perth"],"Sydney is groter, maar Canberra is de hoofdstad."],
+["Welke rivier is de langste van Europa?",["Wolga","Donau","Rijn","Seine"],""],
+["Welk land heeft de meeste inwoners?",["India","China","Verenigde Staten","Indonesië"],"India haalde China in 2023 in."],
+["Wat is de hoogste berg ter wereld?",["Mount Everest","K2","Kilimanjaro","Mont Blanc"],""],
+["Wat is het kleinste land ter wereld?",["Vaticaanstad","Monaco","San Marino","Liechtenstein"],""],
+["Welke zee ligt tussen Europa en Afrika?",["Middellandse Zee","Zwarte Zee","Rode Zee","Noordzee"],""]]},
+{n:"Geschiedenis",i:"🏛️",q:[
+["In welk jaar bereikte Columbus Amerika?",["1492","1392","1588","1620"],""],
+["Welke oorlog eindigde in 1918?",["De Eerste Wereldoorlog","De Tweede Wereldoorlog","De Koude Oorlog","De Honderdjarige Oorlog"],""],
+["Wie liet zich in 1804 tot keizer van Frankrijk kronen?",["Napoleon","Lodewijk XIV","Charles de Gaulle","Karel de Grote"],""],
+["In welk jaar zonk de Titanic?",["1912","1898","1925","1905"],""],
+["Welke stad werd in het jaar 79 begraven onder as van de Vesuvius?",["Pompeï","Athene","Carthago","Alexandrië"],""],
+["In welke stad dook Anne Frank onder?",["Amsterdam","Haarlem","Utrecht","Den Haag"],""],
+
+["In welk jaar eindigde de Tweede Wereldoorlog in Europa?",["1945","1939","1918","1950"],""],
+["Wie was de eerste mens op de maan?",["Neil Armstrong","Buzz Aldrin","Yuri Gagarin","John Glenn"],"Armstrong in 1969, Aldrin volgde kort daarna."],
+["In welk jaar viel de Berlijnse Muur?",["1989","1961","1975","1991"],""],
+["Wie was de eerste president van de Verenigde Staten?",["George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"],""],
+["In welke eeuw was de Nederlandse Gouden Eeuw?",["17e eeuw","15e eeuw","19e eeuw","13e eeuw"],""],
+["Welk volk bouwde de piramides van Gizeh?",["Egyptenaren","Romeinen","Grieken","Maya’s"],""]]},
+{n:"Wetenschap",i:"🔬",q:[
+["Welke stof heeft de formule H2O?",["Water","Waterstofperoxide","Zout","Alcohol"],""],
+["Welke planeet staat bekend om zijn ringen?",["Saturnus","Mars","Venus","Mercurius"],""],
+["Hoeveel chromosomen heeft een mens meestal?",["46","23","44","48"],""],
+["Wat is het grootste orgaan van het menselijk lichaam?",["De huid","De lever","De longen","Het hart"],""],
+["Welk gas vormt het grootste deel van de atmosfeer?",["Stikstof","Zuurstof","Koolstofdioxide","Waterstof"],""],
+["Wie bedacht de relativiteitstheorie?",["Albert Einstein","Isaac Newton","Marie Curie","Niels Bohr"],""],
+
+["Wat is het chemisch symbool van goud?",["Au","Ag","Go","Gd"],"Van het Latijnse aurum."],
+["Welke planeet staat het dichtst bij de zon?",["Mercurius","Venus","Mars","Aarde"],""],
+["Hoeveel botten heeft een volwassen mens?",["206","150","250","312"],""],
+["Welk gas nemen planten op bij fotosynthese?",["Koolstofdioxide","Zuurstof","Stikstof","Waterstof"],""],
+["Hoe snel gaat licht ongeveer?",["300.000 km/s","30.000 km/s","3.000.000 km/s","3.000 km/s"],""],
+["Welke vitamine maakt je huid met zonlicht aan?",["Vitamine D","Vitamine C","Vitamine A","Vitamine B12"],""]]},
+{n:"Sport",i:"⚽",q:[
+["Hoeveel punten krijg je voor een touchdown in American football?",["6","3","7","5"],"Met de extra kick erbij kan het 7 worden."],
+["Welke sport speel je met een shuttle?",["Badminton","Tennis","Squash","Tafeltennis"],""],
+["Hoe heet de hoogste voetbalcompetitie van Nederland?",["Eredivisie","Keuken Kampioen Divisie","Jupiler League","Hoofdklasse"],""],
+["Hoeveel spelers van één team staan er in basketbal tegelijk op het veld?",["5","6","7","11"],""],
+["Welk land organiseerde het WK voetbal in 2014?",["Brazilië","Zuid-Afrika","Rusland","Duitsland"],""],
+["In welke sport kun je een hole-in-one slaan?",["Golf","Biljart","Darts","Curling"],""],
+
+["Hoeveel spelers heeft een voetbalteam op het veld?",["11","9","10","12"],""],
+["Waar waren de Olympische Spelen van 2024?",["Parijs","Tokio","Los Angeles","Londen"],""],
+["Hoeveel ringen staan er in het olympische logo?",["5","4","6","7"],""],
+["Welk toernooi wordt op gras in Londen gespeeld?",["Wimbledon","Roland Garros","US Open","Australian Open"],""],
+["Hoe lang is een marathon?",["42,195 km","40 km","45 km","21,1 km"],""],
+["Welk land won het WK voetbal in 2022?",["Argentinië","Frankrijk","Kroatië","Brazilië"],""]]},
+{n:"Dieren",i:"🦊",q:[
+["Wat is het grootste dier ter wereld?",["Blauwe vinvis","Afrikaanse olifant","Potvis","Walvishaai"],""],
+["Hoe heet een jonge koe?",["Kalf","Veulen","Lam","Big"],""],
+["Welke vogel kan niet vliegen en leeft op Antarctica?",["Pinguïn","Albatros","Meeuw","Kiwi"],"Een kiwi kan ook niet vliegen, maar leeft in Nieuw-Zeeland."],
+["Waar maken bijen honing van?",["Nectar","Stuifmeel alleen","Boomsap","Water"],""],
+["Welk zeedier heeft een lange hoorn op zijn kop?",["Narwal","Dolfijn","Zeehond","Orka"],""],
+["Wat eet een koala vrijwel uitsluitend?",["Eucalyptusbladeren","Bamboe","Vruchten","Insecten"],""],
+
+["Wat is het grootste landdier?",["Afrikaanse olifant","Giraffe","Neushoorn","Nijlpaard"],""],
+["Hoeveel poten heeft een spin?",["8","6","10","12"],""],
+["Wat is het snelste landdier?",["Jachtluipaard","Leeuw","Paard","Gazelle"],""],
+["Welk zoogdier kan echt vliegen?",["Vleermuis","Vliegende eekhoorn","Pinguïn","Vlieghond"],"Een vliegende eekhoorn glijdt alleen."],
+["Welk zoogdier legt eieren?",["Vogelbekdier","Egel","Otter","Bever"],""],
+["Hoeveel harten heeft een inktvis?",["3","1","2","4"],""]]},
+{n:"Nederland",i:"🇳🇱",q:[
+["Welke stad is de hoofdstad van Overijssel?",["Zwolle","Enschede","Deventer","Almelo"],""],
+["Welke stad staat bekend om zijn traditionele kaasmarkt?",["Alkmaar","Leiden","Zwolle","Breda"],""],
+["In welk jaar werd Willem-Alexander koning?",["2013","2001","2005","2020"],""],
+["Wat was de Nederlandse munteenheid vóór de euro?",["De gulden","De frank","De mark","De kroon"],""],
+["In welke stad staat de Erasmusbrug?",["Rotterdam","Amsterdam","Utrecht","Groningen"],""],
+["In welke stad staat de Domtoren?",["Utrecht","Haarlem","Den Bosch","Arnhem"],""],
+
+["Welke stad is de regeringszetel van Nederland?",["Den Haag","Amsterdam","Utrecht","Rotterdam"],"Amsterdam is de hoofdstad, maar de regering zit in Den Haag."],
+["Hoeveel provincies heeft Nederland?",["12","10","14","11"],""],
+["Wat is het hoogste punt van het Europese deel van Nederland?",["Vaalserberg","Sint-Pietersberg","Amersfoortse Berg","Utrechtse Heuvelrug"],""],
+["In welk jaar werd de Afsluitdijk voltooid?",["1932","1900","1953","1970"],""],
+["Welke stad heeft de grootste haven van Europa?",["Rotterdam","Amsterdam","Antwerpen","Hamburg"],""],
+["Wie schilderde De Nachtwacht?",["Rembrandt","Vermeer","Van Gogh","Frans Hals"],""]]},
+{n:"Eten & drinken",i:"🍕",q:[
+["Welk land staat bekend om fondue?",["Zwitserland","Spanje","Griekenland","Zweden"],""],
+["Waar maak je mayonaise van naast olie?",["Eigeel","Melk","Bloem","Suiker"],""],
+["Welke noten zitten traditioneel in pesto?",["Pijnboompitten","Walnoten","Amandelen","Pinda’s"],""],
+["Van wat wordt wijn gemaakt?",["Druiven","Gerst","Appels","Rijst"],""],
+["Waar is tofu van gemaakt?",["Sojabonen","Rijst","Kikkererwten","Tarwe"],""],
+["Welk kruid hoort traditioneel op een pizza margherita?",["Basilicum","Rozemarijn","Tijm","Dille"],""],
+
+["Uit welk land komt sushi?",["Japan","China","Thailand","Korea"],""],
+["Waar wordt guacamole van gemaakt?",["Avocado","Komkommer","Erwten","Courgette"],""],
+["Uit welke stad komt oorspronkelijk de pizza?",["Napels","Rome","Milaan","Venetië"],""],
+["Welke kaas zit traditioneel in een Griekse salade?",["Feta","Gouda","Brie","Mozzarella"],""],
+["Waar is hummus vooral van gemaakt?",["Kikkererwten","Linzen","Bonen","Aardappel"],""],
+["Van welke boon wordt chocolade gemaakt?",["Cacaoboon","Koffieboon","Sojaboon","Vanilleboon"],""]]},
+{n:"Techniek",i:"💻",q:[
+["Waar staat USB voor?",["Universal Serial Bus","Ultra Speed Board","United System Binary","Universal Storage Base"],""],
+["Wat is een pixel?",["Het kleinste puntje van een beeld","Een type kabel","Een computervirus","Een soort geheugen"],""],
+["Hoeveel bits zitten er in een byte?",["8","4","16","10"],""],
+["Waarvoor dient het werkgeheugen (RAM)?",["Tijdelijk gegevens opslaan tijdens gebruik","Alles permanent bewaren","Het beeld tonen","De computer koelen"],""],
+["Wat is een browser?",["Een programma om websites te bekijken","Een soort virus","Een printerstuurprogramma","Een type monitor"],""],
+["Welk bedrijf ontwikkelt Android?",["Google","Apple","Microsoft","Samsung"],""],
+
+["Waar staat CPU voor?",["Central Processing Unit","Computer Power Unit","Core Program Utility","Central Program Update"],""],
+["Wie richtte Microsoft op samen met Paul Allen?",["Bill Gates","Steve Jobs","Elon Musk","Mark Zuckerberg"],""],
+["Wat is tien in binaire code?",["1010","1001","1100","0110"],""],
+["Welke taal geeft structuur aan webpagina’s?",["HTML","Python","SQL","C++"],""],
+["Wat doet een firewall?",["Blokkeert ongewenst netwerkverkeer","Koelt de computer","Maakt back-ups","Versnelt wifi"],""],
+["In welk jaar kwam de eerste iPhone uit?",["2007","2001","2010","2004"],""]]}
+];
+C.push({n:"Mix",i:"🎲",q:[].concat.apply([],C.map(function(c){return c.q}))});
+var app=document.getElementById("app"),db=null,uid=null,ref=null,saveT=0,view="home",pickM=false,mode="solo",code="",game={},players=[],mine=null,host=false,unsubs=[],oc={},hid={},gain=0,fin=false,online=[],lbT="d",err="",cnt=6,chatUn=null,chal=false,
+sv={coins:0,xp:0,time:0,bonus:0,joker:0,played:0,right:0,own:[],tag:"",ban:"b0",name:"Speler",best:{},streak:0,last:"",dq:{}};
+var BAN={b0:["Standaard","linear-gradient(135deg,#1f7a4d,#3fb87c)",0],b1:["Zonsondergang","linear-gradient(135deg,#f97316,#db2777)",100],b2:["Oceaan","linear-gradient(135deg,#0ea5e9,#4f46e5)",150],b3:["Nacht","linear-gradient(135deg,#1e293b,#7c3aed)",250]};
+var TAG={t1:["🚴 Fietskoerier",80],t2:["🧠 Slimmerik",120],t3:["🌍 Wereldreiziger",150],t4:["👑 Quizkoning",300]};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function lvl(){return Math.floor(sv.xp/100)+1}
+function save(){if(!ref)return;clearTimeout(saveT);saveT=setTimeout(function(){ref.set(sv).catch(function(){})},400)}
+function keys(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")},y=function(x){return x.getFullYear()+"-"+p(x.getMonth()+1)+"-"+p(x.getDate())},m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return{d:y(d),w:y(m),m:d.getFullYear()+"-"+p(d.getMonth()+1)}}
+async function addScore(n){if(!db||!uid||!n)return;var k=keys(),r=db.doc("lb/"+uid);try{var s=await r.get(),o=s.exists?s.data():{},x={name:sv.name,tag:sv.tag};["d","w","m"].forEach(function(f){x[f+"k"]=k[f];x[f]=(o[f+"k"]===k[f]?o[f]||0:0)+n});await r.set(x)}catch(e){}}
+function beat(){if(db&&uid)db.doc("presence/"+uid).set({name:sv.name,tag:sv.tag,t:Date.now()}).catch(function(){})}
+function paintOn(){var e=document.getElementById("on");if(!e)return;var o=online.filter(function(x){return Date.now()-x.t<75000});e.innerHTML="<h2>🟢 Online ("+o.length+")</h2>"+(o.map(function(x){return"<div>"+esc(x.name)+(TAG[x.tag]?' <span class="mut">'+esc(TAG[x.tag][0])+"</span>":"")+"</div>"}).join("")||'<p class="mut">Niemand online.</p>')}
+(async function(){try{var u=await claude.use("user"),id=u&&await u.id();db=await claude.use("db");if(db&&id){uid=id;ref=db.doc("data/users/"+id+"/save");var s=await ref.get();if(s.exists)Object.assign(sv,s.data());beat();setInterval(beat,30000);setInterval(paintOn,20000);db.collection("presence").onSnapshot(function(s){online=s.docs.map(function(d){return d.data()});paintOn()});if(view==="home")render()}}catch(e){}})();
+function banner(){return'<div class="ban" style="background:'+BAN[sv.ban][1]+'"><b style="font-size:22px">'+esc(sv.name)+"</b>"+(TAG[sv.tag]?"<div>"+esc(TAG[sv.tag][0])+"</div>":"")+"<div>Level "+lvl()+" · 🪙 "+sv.coins+(sk()?" · 🔥 "+sk()+" dagen":"")+'</div><div class="bar"><i style="width:'+(sv.xp%100)+'%"></i></div></div>'}
+function go(v){view=v;render()}
+function render(){if(view==="home")home();else if(view==="pick")pick();else if(view==="chat")chatV();else if(view==="lb")lb();else renderGame()}
+function cats(){return C.map(function(c,i){return'<button class="cat" data-c="'+i+'"><b>'+c.i+"</b>"+esc(c.n)+'<div class="mut">Beste: '+(sv.best[c.n]||0)+" goed</div></button>"}).join("")}
+function home(){var h=banner()+'<div class="card"><input id="nm" maxlength="16" placeholder="Jouw naam" value="'+esc(sv.name)+'"><span class="mut">Gespeeld: '+sv.played+" · Goed beantwoord: "+sv.right+"</span></div>"+dailyH()+cntH()+"<h2>Solo spelen</h2><div class='grid'>"+cats()+"</div>";
+if(db&&uid){h+='<div class="card" style="margin-top:12px"><h2>Multiplayer</h2><button class="p" data-a="pick">Nieuw spel maken</button><div style="height:8px"></div><button data-a="chal">⚔️ Daag iedereen uit via de chat</button><div class="row" style="margin-top:8px"><input id="cd" maxlength="4" placeholder="CODE" style="text-transform:uppercase;margin:0"><button class="p" data-a="join" style="width:110px">Meedoen</button></div><p class="mut" style="margin:8px 0 0">'+esc(err)+'</p></div><div class="card" id="on"></div><div class="row"><button data-a="lb">🏆 Ranglijst</button><button data-a="chat">💬 Chat</button></div><div style="height:8px"></div>'}
+else h+='<p class="mut" style="margin-top:12px">Multiplayer, ranglijst en opslaan werken alleen met een account met schrijfrechten op deze pagina.</p>';
+app.innerHTML=h+shopH();paintOn()}
+function pick(){app.innerHTML='<h2>Kies een categorie voor je spel</h2>'+cntH()+'<div class="grid">'+cats()+'</div><div style="height:10px"></div><button data-a="home">← Terug</button>'}
+function row(t,d,btn,dis,k,e){return'<div class="card sh"><div><b>'+t+'</b><div class="mut">'+d+"</div></div><button "+(dis?"disabled ":"")+(e?'data-e="':'data-b="')+k+'">'+btn+"</button></div>"}
+function shopH(){var h="<h2>🛒 Winkel</h2><h2 style='font-size:16px'>Upgrades</h2>",tc=50*(sv.time+1),bc=60*(sv.bonus+1);
+h+=row("Extra tijd ("+sv.time+"/3)","+5 seconden per vraag",sv.time>=3?"Max":"🪙 "+tc,sv.time>=3||sv.coins<tc,"time")+row("Muntenbonus ("+sv.bonus+"/4)","+25% munten per goed antwoord",sv.bonus>=4?"Max":"🪙 "+bc,sv.bonus>=4||sv.coins<bc,"bonus")+row("50/50-joker (je hebt "+sv.joker+")","Haalt twee foute antwoorden weg","🪙 30",sv.coins<30,"joker");
+h+="<h2>Banners</h2>";Object.keys(BAN).forEach(function(k){var o=k==="b0"||sv.own.indexOf(k)>-1,b=BAN[k];h+=row(b[0],'<span style="display:inline-block;width:80px;height:10px;border-radius:5px;background:'+b[1]+'"></span>',o?(sv.ban===k?"Actief":"Dragen"):"🪙 "+b[2],o?sv.ban===k:sv.coins<b[2],"ban:"+k,o)});
+h+="<h2>Nametags</h2>";Object.keys(TAG).forEach(function(k){var o=sv.own.indexOf(k)>-1,t=TAG[k];h+=row(esc(t[0]),"Zichtbaar bij je naam",o?(sv.tag===k?"Actief":"Dragen"):"🪙 "+t[1],o?sv.tag===k:sv.coins<t[1],"tag:"+k,o)});
+return h}
+function buy(k){var p=k.split(":"),c;if(p[0]==="ban"||p[0]==="tag"){c=p[0]==="ban"?BAN[p[1]][2]:TAG[p[1]][1];if(sv.coins<c||sv.own.indexOf(p[1])>-1)return;sv.coins-=c;sv.own.push(p[1]);sv[p[0]]=p[1]}
+else{c=k==="time"?50*(sv.time+1):k==="bonus"?60*(sv.bonus+1):30;if(sv.coins<c)return;sv.coins-=c;sv[k]++}save();beat();home()}
+function equip(k){var p=k.split(":");sv[p[0]]=p[1];save();beat();home()}
+async function lb(){var T={d:"Vandaag",w:"Deze week",m:"Deze maand"};app.innerHTML='<h1>🏆 Ranglijst</h1><div class="row" style="margin:10px 0">'+["d","w","m"].map(function(p){return'<button class="'+(p===lbT?"p":"")+'" style="text-align:center" data-p="'+p+'">'+T[p]+"</button>"}).join("")+'</div><div class="card" id="lbl">Laden…</div><button data-a="home">← Terug</button>';
+try{var s=await db.collection("lb").get(),k=keys()[lbT],r=s.docs.map(function(d){return d.data()}).filter(function(x){return x[lbT+"k"]===k}).sort(function(a,b){return b[lbT]-a[lbT]}).slice(0,10),e=document.getElementById("lbl");
+if(e)e.innerHTML=r.map(function(x,i){return'<div class="pl"><span>'+(["🥇","🥈","🥉"][i]||i+1+".")+" "+esc(x.name)+(TAG[x.tag]?' <span class="mut">'+esc(TAG[x.tag][0])+"</span>":"")+"</span><b>"+x[lbT]+"</b></div>"}).join("")||'<p class="mut">Nog geen scores in deze periode. Speel een quiz!</p>'}catch(e){}}
+function newMine(){mine={id:uid||"solo",name:sv.name,tag:sv.tag,score:0,r:0,ans:{}}}
+function reset(){oc={};hid={};gain=0;fin=false}
+function startSolo(c){mode="solo";host=true;newMine();players=[mine];reset();game={c:c,qi:pickQ(c),phase:"q",q:0,qStart:Date.now(),T:20000+5000*sv.time};go("game")}
+async function hostGame(c){mode="multi";host=true;newMine();reset();code="";for(var i=0;i<4;i++)code+="ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)];
+game={host:uid,c:c,qi:pickQ(c),phase:"lobby",q:0,qStart:0,T:20000+5000*sv.time};
+try{await db.doc("games/"+code).set(game);await db.doc("games/"+code+"/players/"+uid).set(mine);if(chal)postChat("⚔️ "+sv.name+" daagt je uit: "+C[c].n+" ("+game.qi.length+" vragen)",code);sub()}catch(e){err="Spel maken lukt niet.";go("home")}}
+async function joinGame(c0){var c=(c0||(document.getElementById("cd")||{}).value||"").trim().toUpperCase();if(c.length!==4){err="Vul een code van 4 letters in.";return home()}
+mode="multi";code=c;newMine();reset();try{var s=await db.doc("games/"+c).get();if(!s.exists){err="Geen spel gevonden met deze code.";return home()}
+game=s.data();host=game.host===uid;var p=await db.doc("games/"+c+"/players/"+uid).get();if(p.exists)mine=p.data();else await db.doc("games/"+c+"/players/"+uid).set(mine);sub()}catch(e){err="Meedoen lukt niet.";home()}}
+function sub(){err="";if(chatUn){chatUn();chatUn=null}unsubs.forEach(function(f){f()});unsubs=[db.doc("games/"+code).onSnapshot(function(s){if(s.exists){game=s.data();if(view==="game")render()}}),db.collection("games/"+code+"/players").onSnapshot(function(s){players=s.docs.map(function(d){return d.data()});var m=players.filter(function(p){return p.id===uid})[0];if(m)mine=m;if(view==="game")render()})];go("game")}
+function setGame(p){Object.assign(game,p);if(mode==="multi")db.doc("games/"+code).update(p).catch(function(){});render()}
+function cq(){var x=C[game.c].q[game.qi[game.q]];if(!oc[game.q])oc[game.q]=shuf(x[1]);return{q:x[0],a:x[1][0],e:x[2],o:oc[game.q]}}
+function answer(o){if(game.phase!=="q"||mine.ans[game.q]!==undefined)return;var q=cq();mine.ans[game.q]=o===null?"":o;
+if(o===q.a){var g=Math.round(10*(1+.25*sv.bonus));gain+=g;sv.coins+=g;sv.xp+=10;sv.right++;dq().r++;mine.r++;mine.score+=500+Math.round(500*Math.max(0,1-(Date.now()-game.qStart)/game.T));save()}
+if(mode==="multi")db.doc("games/"+code+"/players/"+uid).set(mine).catch(function(){});else players=[mine];
+if(mode==="solo")setGame({phase:"reveal"});else render()}
+function finish(){if(fin)return;fin=true;var n0=game.qi.length,b=mine.r===n0&&n0>=3?20:0;streak();var D=dq();D.g++;if(b)D.p++;sv.coins+=b;gain+=b;sv.xp+=b;sv.played++;var n=C[game.c].n;if(mine.r>(sv.best[n]||0))sv.best[n]=mine.r;save();addScore(mine.r*10+b)}
+function board(){return players.slice().sort(function(a,b){return b.score-a.score}).map(function(p,i){return'<div class="pl'+(p.id===mine.id?" me":"")+'"><span>'+(i+1)+". "+esc(p.name)+(TAG[p.tag]?' <span class="mut">'+esc(TAG[p.tag][0])+"</span>":"")+"</span><span>"+p.score+"</span></div>"}).join("")}
+function renderGame(){var h="",ph=game.phase;
+if(ph==="lobby")h='<h1>Wachtkamer</h1><div class="card"><div class="code">'+esc(code)+'</div><p class="mut" style="text-align:center">Categorie: '+esc(C[game.c].n)+'</p></div><div class="card"><h2>Spelers ('+players.length+")</h2>"+board().replace(/<span>\d+\. /g,"<span>").replace(/<span>\d+<\/span>/g,"")+"</div>"+(host?'<button class="p" data-a="start">Start het spel</button>':'<p class="mut">Wachten tot de host start…</p>');
+else if(ph==="end"){finish();h=banner()+'<div class="card"><h2>Eindstand 🏁</h2>'+board()+'</div><p>Jij: '+mine.r+"/"+game.qi.length+" goed · +"+gain+' 🪙</p><button class="p" data-a="home">Terug naar start</button>'}
+else{var q=cq(),a=mine.ans[game.q],rev=ph==="reveal",done=players.filter(function(p){return p.ans&&p.ans[game.q]!==undefined}).length;
+h='<div class="top"><span>'+esc(C[game.c].n)+" · vraag "+(game.q+1)+" van "+game.qi.length+"</span><span>Score "+mine.score+'</span></div><div class="bar"><i id="b" style="width:'+(rev?0:100)+'%"></i></div><div class="card"><h2>'+esc(q.q)+"</h2>";
+q.o.forEach(function(o,i){if((hid[game.q]||[]).indexOf(o)>-1)return;var c="opt";if(rev){if(o===q.a)c+=" ok";else if(o===a)c+=" no"}h+='<button class="'+c+'" data-o="'+i+'"'+(rev||a!==undefined?" disabled":"")+">"+esc(o)+"</button>"});h+="</div>";
+if(!rev)h+='<p class="mut"><span id="t"></span>'+(mode==="multi"?" · "+done+"/"+players.length+" geantwoord":"")+"</p>"+(sv.joker>0&&a===undefined&&!hid[game.q]?'<button data-a="joker">50/50 gebruiken ('+sv.joker+")</button>":"");
+else{h+='<div class="exp">'+(a===q.a?"Goed! ":a?"Helaas. ":"Te laat. ")+esc(q.e)+"</div>";if(mode==="multi")h+='<div class="card"><h2>Tussenstand</h2>'+board()+"</div>";
+h+=host?'<button class="p" data-a="next">'+(game.q>=game.qi.length-1?"Eindstand":"Volgende vraag")+"</button>":'<p class="mut">Wachten tot de host doorgaat…</p>'}}
+app.innerHTML=h}
+function dk(o){var d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function sk(){return sv.last===dk(0)||sv.last===dk(-1)?sv.streak:0}
+function streak(){if(sv.last===dk(0))return;sv.streak=sv.last===dk(-1)?(sv.streak||0)+1:1;sv.last=dk(0);var b=5*Math.min(sv.streak,10);sv.coins+=b;gain+=b}
+function dq(){if(!sv.dq||sv.dq.k!==dk(0))sv.dq={k:dk(0),g:0,r:0,p:0,cl:[]};return sv.dq}
+var DT=[["Speel 2 quizzen","g",2,30],["Beantwoord 10 vragen goed","r",10,40],["Haal een perfecte score","p",1,50]];
+function dailyH(){var D=dq(),h='<div class="card"><h2>📅 Dagelijkse taken'+(sk()?" · 🔥 "+sk()+" dagen streak":"")+"</h2>";DT.forEach(function(t,i){var ok=D[t[1]]>=t[2],cl=D.cl.indexOf(i)>-1;h+='<div class="pl"><span>'+t[0]+' <span class="mut">('+Math.min(D[t[1]],t[2])+"/"+t[2]+")</span></span>"+(cl?"✅":'<button style="width:auto;padding:6px 10px" '+(ok?"":"disabled ")+'data-d="'+i+'">🪙 '+t[3]+"</button>")+"</div>"});return h+'<p class="mut" style="margin:8px 0 0">Speel elke dag voor streak-bonusmunten.</p></div>'}
+function claim(i){var D=dq(),t=DT[i];if(D[t[1]]<t[2]||D.cl.indexOf(i)>-1)return;D.cl.push(i);sv.coins+=t[3];save();home()}
+function cntH(){return'<div class="row" style="margin-bottom:10px;align-items:center"><span class="mut" style="flex:2">Aantal vragen (categorie max. 12, Mix tot 108):</span>'+[3,6,10,20].map(function(n){return'<button class="'+(n===cnt?"p":"")+'" style="text-align:center;padding:8px" data-n="'+n+'">'+n+"</button>"}).join("")+"</div>"}
+function pickQ(c){var a=[],n=Math.min(cnt,C[c].q.length);for(var i=0;i<C[c].q.length;i++)a.push(i);return shuf(a).slice(0,n)}
+function postChat(text,cd){if(db)db.collection("chat").add({name:sv.name,tag:sv.tag,text:text,t:Date.now(),code:cd||""}).catch(function(){})}
+function send(){var i=document.getElementById("cm"),v=i&&i.value.trim();if(!v)return;postChat(v);i.value=""}
+function chatV(){view="chat";if(chatUn)chatUn();app.innerHTML='<h1>💬 Chat</h1><div class="card" id="cl" style="max-height:55vh;overflow:auto;margin-top:10px">Laden…</div><div class="row"><input id="cm" maxlength="200" placeholder="Typ een bericht" style="margin:0"><button class="p" data-a="send" style="flex:0 0 90px">Stuur</button></div><div style="height:10px"></div><button data-a="home">← Terug</button>';
+chatUn=db.collection("chat").orderBy("t","desc").limit(40).onSnapshot(function(s){var e=document.getElementById("cl");if(!e)return;e.innerHTML=s.docs.map(function(d){return d.data()}).reverse().map(function(m){return'<div class="msg"><b>'+esc(m.name)+'</b> <span class="mut">'+(TAG[m.tag]?esc(TAG[m.tag][0])+" · ":"")+new Date(m.t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})+"</span><br>"+esc(m.text)+(m.code?'<br><button class="p" style="width:auto;padding:6px 10px;margin-top:4px" data-j="'+esc(m.code)+'">Doe mee ('+esc(m.code)+")</button>":"")+"</div>"}).join("")||'<p class="mut">Nog geen berichten.</p>';e.scrollTop=e.scrollHeight})}
+app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cm")send()});
+setInterval(function(){if(view!=="game"||game.phase!=="q")return;var left=Math.max(0,Math.ceil((game.T-(Date.now()-game.qStart))/1000));
+var t=document.getElementById("t");if(t)t.textContent=left+" s";var b=document.getElementById("b");if(b)b.style.width=(left*1000/game.T*100)+"%";
+if(mode==="solo"){if(left<=0)answer(null)}else if(host&&(left<=0||players.length&&players.every(function(p){return p.ans&&p.ans[game.q]!==undefined})))setGame({phase:"reveal"})},400);
+app.addEventListener("change",function(e){if(e.target.id==="nm"){sv.name=e.target.value.trim()||"Speler";save();beat()}});
+app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.c!==undefined){if(view==="pick")hostGame(+d.c);else startSolo(+d.c)}
+else if(d.o!==undefined)answer(cq().o[+d.o]);else if(d.b)buy(d.b);else if(d.e)equip(d.e);else if(d.p){lbT=d.p;lb()}
+else if(d.a==="home"){unsubs.forEach(function(f){f()});unsubs=[];if(chatUn){chatUn();chatUn=null}err="";go("home")}else if(d.a==="chat")chatV();else if(d.a==="send")send();else if(d.j)joinGame(d.j);else if(d.d)claim(+d.d);else if(d.n){cnt=+d.n;render()}else if(d.a==="chal"){chal=true;go("pick")}else if(d.a==="lb")go("lb");else if(d.a==="pick"){chal=false;go("pick")}else if(d.a==="join")joinGame();
+else if(d.a==="start")setGame({phase:"q",q:0,qStart:Date.now()});
+else if(d.a==="next"){if(game.q>=game.qi.length-1)setGame({phase:"end"});else setGame({phase:"q",q:game.q+1,qStart:Date.now()})}
+else if(d.a==="joker"){var q=cq();hid[game.q]=shuf(q.o.filter(function(o){return o!==q.a})).slice(0,2);sv.joker--;save();render()}});
+home();
+</script>
+</body>
+</html>
